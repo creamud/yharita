@@ -1,0 +1,49 @@
+name: Atlas preview
+on:
+  push:
+    paths:
+      - '.github/workflows/atlas-preview.yml'
+permissions:
+  contents: read
+jobs:
+  capture:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - run: npm install --no-save playwright@1.56.1
+      - run: npx playwright install --with-deps chromium
+      - name: Capture atlas and check viewport fit
+        run: |
+          node <<'JS'
+          const { chromium } = require('playwright');
+          const { pathToFileURL } = require('node:url');
+          const { resolve } = require('node:path');
+          (async () => {
+            const browser = await chromium.launch();
+            const page = await browser.newPage();
+            await page.goto(pathToFileURL(resolve('index.html')).href);
+            for (const [width, height] of [[1280, 800], [390, 700], [844, 390]]) {
+              await page.setViewportSize({ width, height });
+              for (const topic of ['water', 'mountains', 'deserts', 'climate']) {
+                await page.locator('[data-topic="' + topic + '"]').click();
+                const fit = await page.evaluate(() => {
+                  const ids = document.querySelector('#match-map').hidden ? ['climate-atlas', 'climate-bank'] : ['atlas', 'deck'];
+                  return document.documentElement.scrollHeight <= innerHeight + 1 && ids.every(id => {
+                    const box = document.getElementById(id).getBoundingClientRect();
+                    return box.height > 0 && box.top >= 0 && box.bottom <= innerHeight + 1;
+                  });
+                });
+                if (!fit) throw new Error(topic + ' overflows at ' + width + 'x' + height);
+              }
+            }
+            await page.setViewportSize({ width: 1280, height: 800 });
+            await page.locator('[data-topic="water"]').click();
+            await page.screenshot({ path: 'ekran-goruntusu.png' });
+            await browser.close();
+          })().catch(error => { console.error(error); process.exit(1); });
+          JS
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ekran-goruntusu
+          path: ekran-goruntusu.png
