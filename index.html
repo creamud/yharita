@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Dünya haritasında kanalları, boğazları, dağları ve çölleri eşleştir. İklimleri haritada incele.">
+<meta name="description" content="Dünya haritasında kanalları, boğazları, dağları, çölleri ve soğuk su akıntılarını eşleştir. İklimleri haritada incele.">
 <title>Boğaz Atlası</title>
 <style>
 :root {
@@ -55,7 +55,7 @@ a { color: inherit; }
 }
 .topics {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: clamp(4px, 1vw, 12px);
 }
 .topic {
@@ -72,7 +72,8 @@ a { color: inherit; }
 .topic:nth-child(1) { --tile: #e5ece9; }
 .topic:nth-child(2) { --tile: #e9eae2; }
 .topic:nth-child(3) { --tile: #f4ebdc; }
-.topic:nth-child(4) { --tile: #efede6; }
+.topic[data-topic=cold-currents] { --tile: #e2edf5; }
+.topic[data-topic=climate] { --tile: #efede6; }
 .topic:hover, .topic[aria-pressed=true] { border-color: var(--accent); }
 .topic[aria-pressed=true] { box-shadow: inset 0 -3px var(--accent); }
 .topic-name { font-weight: 750; font-size: clamp(11px, 1.2vw, 15px); }
@@ -146,6 +147,10 @@ canvas { display: block; width: 100%; height: 100%; }
 .slot:hover, .slot.over { background: #d8e8e1; }
 .slot.filled { background: var(--accent); color: white; cursor: default; }
 .slot.wrong { background: #fbe2de; border-color: #ae463f; }
+.current-map .slot {
+  width: clamp(24px, 2.7cqw, 35px);
+  font-size: clamp(10px, 1.25cqw, 14px);
+}
 .bank { flex: none; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); }
 .bank-head {
   display: grid;
@@ -229,7 +234,13 @@ footer {
   .bank-head { grid-template-columns: 1fr; gap: 2px; }
   #feedback { text-align: left; }
 }
+@media (max-width: 480px) {
+  .topics { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
+  .topic { grid-column: span 2; }
+  .topic:nth-last-child(-n+2) { grid-column: span 3; }
+}
 @media (max-height: 540px) and (min-width: 560px) {
+  .masthead { align-items: center; flex-direction: row; }
   .workbench {
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(245px, .78fr);
@@ -245,8 +256,12 @@ footer {
   .map-frame { max-height: none; }
   #match-bank { align-self: center; }
   .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .chip { min-height: 24px; font-size: 11px; }
+  .chip { min-height: 24px; padding-block: 2px; font-size: 11px; }
   .badge { width: 14px; height: 14px; flex-basis: 14px; font-size: 9px; }
+}
+@media (max-height: 430px) and (min-width: 560px) and (max-width: 680px) {
+  .workbench { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  .bank-head { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5px; }
 }
 @media (max-height: 570px) and (max-width: 559px) {
   body, .workbench, .climate-section { gap: 3px; }
@@ -254,7 +269,7 @@ footer {
   .badge { width: 14px; height: 14px; flex-basis: 14px; font-size: 9px; }
   .climate-key { padding: 2px 4px; }
 }
-@media (max-height: 430px) and (max-width: 559px) {
+@media (max-width: 375px), (max-height: 430px) and (max-width: 559px) {
   .deck { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 3px; }
   .chip { gap: 3px; padding-inline: 3px; font-size: 10px; }
   .bank-head { grid-template-columns: auto minmax(0, 1fr); align-items: center; column-gap: 5px; }
@@ -271,6 +286,7 @@ footer {
 <button class="topic" type="button" data-topic="water" aria-pressed="true" aria-controls="alistirma"><span class="topic-name">Kanallar ve boğazlar</span></button>
 <button class="topic" type="button" data-topic="mountains" aria-pressed="false" aria-controls="alistirma"><span class="topic-name">Dağlar</span></button>
 <button class="topic" type="button" data-topic="deserts" aria-pressed="false" aria-controls="alistirma"><span class="topic-name">Çöller</span></button>
+<button class="topic" type="button" data-topic="cold-currents" aria-pressed="false" aria-controls="alistirma"><span class="topic-name">Soğuk su akıntıları</span></button>
 <button class="topic" type="button" data-topic="climate" aria-pressed="false" aria-controls="alistirma"><span class="topic-name">İklimler</span></button>
 </nav>
 </header>
@@ -359,15 +375,27 @@ const deserts = [
   ['Taklamakan Çölü',83,39.2,31,36],
   ['Gobi Çölü',103,43,29,-18]
 ];
+// Each current ends at its matching point. The final array holds the start and two control points.
+const coldCurrents = [
+  ['Kaliforniya',-119,24,-47,12,[[-132,49],[-129,43],[-127,31]]],
+  ['Humboldt',-86,-7,-48,0,[[-82,-51],[-75,-38],[-78,-19]]],
+  ['Labrador',-47,47,48,0,[[-58,65],[-58,60],[-51,55]]],
+  ['Kanarya',-25,16,-48,12,[[-16,42],[-19,36],[-20,24]]],
+  ['Benguela',7,-14,-48,0,[[15,-39],[12,-32],[8,-22]]],
+  ['Batı Avustralya',104,-17,-48,0,[[107,-42],[111,-35],[106,-25]]],
+  ['Oyaşivo',147,39,48,0,[[165,53],[158,50],[152,44]]]
+];
 const topics = {
   water: {title:'Kanallar ve boğazlar',places:water,completed:new Set()},
   mountains: {title:'Dağlar ve yanardağlar',places:mountains,completed:new Set()},
-  deserts: {title:'Çöller',places:deserts,completed:new Set()}
+  deserts: {title:'Çöller',places:deserts,completed:new Set()},
+  'cold-currents': {title:'Soğuk su akıntıları',places:coldCurrents,completed:new Set()}
 };
 const map = document.querySelector('#map');
 const canvas = document.querySelector('#atlas');
 const context = canvas.getContext('2d');
 const deck = document.querySelector('#deck');
+const bankTitle = document.querySelector('#bank-title');
 const feedback = document.querySelector('#feedback');
 const counter = document.querySelector('#count');
 const exerciseTitle = document.querySelector('#exercise-title');
@@ -421,6 +449,30 @@ function drawMap() {
 function message(text='',tone='') {
   feedback.textContent = text;
   feedback.dataset.tone = tone;
+}
+
+function drawCurrent(curve,x,y) {
+  const [start,firstControl,lastControl] = curve.map(([lon,lat])=>project(lon,lat));
+  const angle = Math.atan2(y-lastControl[1],x-lastControl[0]);
+  const color = '#22598e';
+  context.save();
+  context.strokeStyle = color;
+  context.fillStyle = color;
+  context.lineWidth = 5;
+  context.lineCap = 'round';
+  context.beginPath();
+  context.moveTo(...start);
+  context.bezierCurveTo(...firstControl,...lastControl,x,y);
+  context.stroke();
+  context.translate(x,y);
+  context.rotate(angle);
+  context.beginPath();
+  context.moveTo(4,0);
+  context.lineTo(-14,-9);
+  context.lineTo(-14,9);
+  context.closePath();
+  context.fill();
+  context.restore();
 }
 
 function select(index) {
@@ -533,17 +585,25 @@ function renderTopic() {
   exerciseTitle.textContent = climateOpen ? 'İklimler' : topics[currentTopic].title;
   if(climateOpen) return;
   ({places,completed} = topics[currentTopic]);
+  const currentsOpen = currentTopic==='cold-currents';
+  map.classList.toggle('current-map',currentsOpen);
+  canvas.setAttribute('aria-label',currentsOpen ? 'Mavi oklarla soğuk su akıntılarını gösteren dünya haritası' : 'Dünya haritası');
+  bankTitle.textContent = currentsOpen ? 'Akıntı adları' : 'Yer adları';
   drawMap();
-  for(const [index,[name,lon,lat,dx,dy]] of places.entries()){
+  for(const [index,[name,lon,lat,dx,dy,curve]] of places.entries()){
     const [x,y] = project(lon,lat);
     const targetX = x+dx;
     const targetY = y+dy;
     context.beginPath();
     context.moveTo(x,y); context.lineTo(targetX,targetY);
     context.strokeStyle='#526b6b'; context.lineWidth=1.3; context.stroke();
-    context.beginPath(); context.arc(x,y,3.9,0,Math.PI*2);
-    context.fillStyle='#a75344'; context.fill();
-    context.strokeStyle='#fffdfa'; context.lineWidth=1.2; context.stroke();
+    if(curve) {
+      drawCurrent(curve,x,y);
+    } else {
+      context.beginPath(); context.arc(x,y,3.9,0,Math.PI*2);
+      context.fillStyle='#a75344'; context.fill();
+      context.strokeStyle='#fffdfa'; context.lineWidth=1.2; context.stroke();
+    }
 
     const slot = document.createElement('button');
     slot.className = 'slot';
