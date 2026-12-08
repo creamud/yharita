@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Dünya haritasında kanalları, boğazları, dağları, çölleri ve soğuk su akıntılarını eşleştir. İklimleri haritada incele.">
+<meta name="description" content="Dünya haritasında kanalları, boğazları, dağları, çölleri ve okyanus akıntılarını eşleştir. İklimleri haritada incele.">
 <title>Boğaz Atlası</title>
 <style>
 :root {
@@ -15,6 +15,8 @@
   --line: #dcdacf;
   --accent: #355650;
   --water: #e9efec;
+  --cold-current: #22598e;
+  --warm-current: #a33b36;
   font-family: system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
@@ -72,7 +74,7 @@ a { color: inherit; }
 .topic:nth-child(1) { --tile: #e5ece9; }
 .topic:nth-child(2) { --tile: #e9eae2; }
 .topic:nth-child(3) { --tile: #f4ebdc; }
-.topic[data-topic=cold-currents] { --tile: #e2edf5; }
+.topic[data-topic=currents] { --tile: #e2edf5; }
 .topic[data-topic=climate] { --tile: #efede6; }
 .topic:hover, .topic[aria-pressed=true] { border-color: var(--accent); }
 .topic[aria-pressed=true] { box-shadow: inset 0 -3px var(--accent); }
@@ -148,8 +150,17 @@ canvas { display: block; width: 100%; height: 100%; }
 .slot.filled { background: var(--accent); color: white; cursor: default; }
 .slot.wrong { background: #fbe2de; border-color: #ae463f; }
 .current-map .slot {
-  width: clamp(24px, 2.7cqw, 35px);
-  font-size: clamp(10px, 1.25cqw, 14px);
+  width: clamp(14px, 4.5cqw, 35px);
+  font-size: clamp(8px, 1.25cqw, 14px);
+}
+.current-map .slot::after {
+  content: '';
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 24px;
+  height: 24px;
+  transform: translate(-50%,-50%);
 }
 .bank { flex: none; min-width: 0; padding: 6px 8px; border: 1px solid var(--line); }
 .bank-head {
@@ -160,6 +171,16 @@ canvas { display: block; width: 100%; height: 100%; }
   margin-bottom: 4px;
 }
 .bank h3 { margin: 0; font-size: 14px; }
+.bank-label, .current-legend { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; }
+.current-legend { font-size: 11px; }
+.current-legend span::before {
+  content: '➜';
+  margin-inline-end: 3px;
+  color: var(--current-color);
+  font-weight: 800;
+}
+[data-current=cold] { --current-color: var(--cold-current); }
+[data-current=warm] { --current-color: var(--warm-current); }
 #feedback { min-height: 16px; font-size: 12px; text-align: right; }
 #feedback[data-tone=wrong] { color: #993b31; }
 #feedback[data-tone=right] { color: var(--accent); }
@@ -194,6 +215,7 @@ canvas { display: block; width: 100%; height: 100%; }
   font-size: 10px;
   font-weight: 800;
 }
+.chip[data-current] .badge { background: var(--current-color); color: white; }
 .ghost { position: fixed; z-index: 5; pointer-events: none; transform: translate(-50%,-50%); box-shadow: 0 6px 18px #2324212e; white-space: nowrap; }
 #climate-atlas { cursor: crosshair; touch-action: manipulation; }
 .climate-bank { display: grid; gap: 5px; }
@@ -260,8 +282,13 @@ footer {
   .badge { width: 14px; height: 14px; flex-basis: 14px; font-size: 9px; }
 }
 @media (max-height: 430px) and (min-width: 560px) and (max-width: 680px) {
-  .workbench { grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr); }
+  body, .workbench, .climate-section { gap: 3px; }
+  .workbench { grid-template-columns: minmax(0, 1fr) minmax(0, 1.33fr); }
+  .exercise-head, .controls { flex-wrap: nowrap; }
+  .bank { padding: 3px; }
   .bank-head { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5px; }
+  .deck { gap: 2px; }
+  .chip { min-height: 21px; padding: 1px 3px; gap: 3px; font-size: 10px; line-height: 1.1; }
 }
 @media (max-height: 570px) and (max-width: 559px) {
   body, .workbench, .climate-section { gap: 3px; }
@@ -277,6 +304,10 @@ footer {
   .climate-legend { gap: 3px; }
   .climate-info p { font-size: 11px; }
 }
+@media (max-width: 340px) {
+  .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .chip { line-height: 1.1; }
+}
 </style>
 </head>
 <body>
@@ -286,7 +317,7 @@ footer {
 <button class="topic" type="button" data-topic="water" aria-pressed="true" aria-controls="alistirma"><span class="topic-name">Kanallar ve boğazlar</span></button>
 <button class="topic" type="button" data-topic="mountains" aria-pressed="false" aria-controls="alistirma"><span class="topic-name">Dağlar</span></button>
 <button class="topic" type="button" data-topic="deserts" aria-pressed="false" aria-controls="alistirma"><span class="topic-name">Çöller</span></button>
-<button class="topic" type="button" data-topic="cold-currents" aria-pressed="false" aria-controls="alistirma"><span class="topic-name">Soğuk su akıntıları</span></button>
+<button class="topic" type="button" data-topic="currents" aria-pressed="false" aria-controls="alistirma"><span class="topic-name">Okyanus akıntıları</span></button>
 <button class="topic" type="button" data-topic="climate" aria-pressed="false" aria-controls="alistirma"><span class="topic-name">İklimler</span></button>
 </nav>
 </header>
@@ -298,7 +329,10 @@ footer {
 </header>
 <div class="map-frame" id="match-map"><div class="map" id="map"><canvas id="atlas" width="2400" height="990" role="img" aria-label="Dünya haritası"></canvas></div></div>
 <section class="bank" id="match-bank" aria-labelledby="bank-title">
-<div class="bank-head"><h3 id="bank-title">Yer adları</h3><p id="feedback" role="status"></p></div>
+<div class="bank-head">
+<div class="bank-label"><h3 id="bank-title">Yer adları</h3><div class="current-legend" id="current-legend" hidden><span data-current="warm">Sıcak</span><span data-current="cold">Soğuk</span></div></div>
+<p id="feedback" role="status"></p>
+</div>
 <div class="deck" id="deck"></div>
 </section>
 <section class="climate-section" id="climate-section" aria-label="İklimler" hidden>
@@ -375,27 +409,39 @@ const deserts = [
   ['Taklamakan Çölü',83,39.2,31,36],
   ['Gobi Çölü',103,43,29,-18]
 ];
-// Each current ends at its matching point. The final array holds the start and two control points.
-const coldCurrents = [
-  ['Kaliforniya',-119,24,-47,12,[[-132,49],[-129,43],[-127,31]]],
-  ['Humboldt',-86,-7,-48,0,[[-82,-51],[-75,-38],[-78,-19]]],
-  ['Labrador',-47,47,48,0,[[-58,65],[-58,60],[-51,55]]],
-  ['Kanarya',-25,16,-48,12,[[-16,42],[-19,36],[-20,24]]],
-  ['Benguela',7,-14,-48,0,[[15,-39],[12,-32],[8,-22]]],
-  ['Batı Avustralya',104,-17,-48,0,[[107,-42],[111,-35],[106,-25]]],
-  ['Oyaşivo',147,39,48,0,[[165,53],[158,50],[152,44]]]
+// A current's matching point is the arrow tip. Each curve supplies the start and two control points.
+const currents = [
+  ['Alaska',-149,55.5,-48,-6,[[-139,47],[-136,51],[-142,54.5]],'warm'],
+  ['Kaliforniya',-119,24,-55,12,[[-132,49],[-129,43],[-127,31]],'cold'],
+  ['Humboldt',-86,-7,-42,13,[[-82,-51],[-75,-38],[-78,-19]],'cold'],
+  ['Labrador',-47,47,-8,-53,[[-58,65],[-58,60],[-51,55]],'cold'],
+  ['Gulf Stream',-27,44,66,24,[[-76,29],[-73,38],[-52,37]],'warm'],
+  ['Kanarya',-25,16,-58,0,[[-16,42],[-19,36],[-20,24]],'cold'],
+  ['Brezilya',-48,-39,38,28,[[-34,-9],[-31,-16],[-41,-29]],'warm'],
+  ['Benguela',7,-14,-43,0,[[15,-39],[12,-32],[8,-22]],'cold'],
+  ['Mozambik',37,-30,41,26,[[43,-10],[42,-17],[41,-23]],'warm'],
+  ['Batı Avustralya',104,-17,-45,-9,[[107,-42],[111,-35],[106,-25]],'cold'],
+  ['Doğu Avustralya',153,-43,48,0,[[157,-18],[160,-27],[155,-35]],'warm'],
+  ['Kuroşivo',151,34,-45,55,[[126,19],[126,27],[139,33]],'warm'],
+  ['Oyaşivo',147,39,61,-42,[[165,53],[158,50],[152,44]],'cold']
 ];
 const topics = {
   water: {title:'Kanallar ve boğazlar',places:water,completed:new Set()},
   mountains: {title:'Dağlar ve yanardağlar',places:mountains,completed:new Set()},
   deserts: {title:'Çöller',places:deserts,completed:new Set()},
-  'cold-currents': {title:'Soğuk su akıntıları',places:coldCurrents,completed:new Set()}
+  currents: {title:'Okyanus akıntıları',places:currents,completed:new Set()}
 };
 const map = document.querySelector('#map');
 const canvas = document.querySelector('#atlas');
 const context = canvas.getContext('2d');
 const deck = document.querySelector('#deck');
 const bankTitle = document.querySelector('#bank-title');
+const currentLegend = document.querySelector('#current-legend');
+const currentStyle = getComputedStyle(currentLegend);
+const currentColors = {
+  cold: currentStyle.getPropertyValue('--cold-current').trim(),
+  warm: currentStyle.getPropertyValue('--warm-current').trim()
+};
 const feedback = document.querySelector('#feedback');
 const counter = document.querySelector('#count');
 const exerciseTitle = document.querySelector('#exercise-title');
@@ -451,10 +497,10 @@ function message(text='',tone='') {
   feedback.dataset.tone = tone;
 }
 
-function drawCurrent(curve,x,y) {
+function drawCurrent(curve,x,y,temperature) {
   const [start,firstControl,lastControl] = curve.map(([lon,lat])=>project(lon,lat));
   const angle = Math.atan2(y-lastControl[1],x-lastControl[0]);
-  const color = '#22598e';
+  const color = currentColors[temperature];
   context.save();
   context.strokeStyle = color;
   context.fillStyle = color;
@@ -585,12 +631,13 @@ function renderTopic() {
   exerciseTitle.textContent = climateOpen ? 'İklimler' : topics[currentTopic].title;
   if(climateOpen) return;
   ({places,completed} = topics[currentTopic]);
-  const currentsOpen = currentTopic==='cold-currents';
+  const currentsOpen = currentTopic==='currents';
   map.classList.toggle('current-map',currentsOpen);
-  canvas.setAttribute('aria-label',currentsOpen ? 'Mavi oklarla soğuk su akıntılarını gösteren dünya haritası' : 'Dünya haritası');
+  canvas.setAttribute('aria-label',currentsOpen ? 'Mavi oklarla soğuk, kırmızı oklarla sıcak su akıntılarını gösteren dünya haritası' : 'Dünya haritası');
   bankTitle.textContent = currentsOpen ? 'Akıntı adları' : 'Yer adları';
+  currentLegend.hidden = !currentsOpen;
   drawMap();
-  for(const [index,[name,lon,lat,dx,dy,curve]] of places.entries()){
+  for(const [index,[name,lon,lat,dx,dy,curve,temperature]] of places.entries()){
     const [x,y] = project(lon,lat);
     const targetX = x+dx;
     const targetY = y+dy;
@@ -598,7 +645,7 @@ function renderTopic() {
     context.moveTo(x,y); context.lineTo(targetX,targetY);
     context.strokeStyle='#526b6b'; context.lineWidth=1.3; context.stroke();
     if(curve) {
-      drawCurrent(curve,x,y);
+      drawCurrent(curve,x,y,temperature);
     } else {
       context.beginPath(); context.arc(x,y,3.9,0,Math.PI*2);
       context.fillStyle='#a75344'; context.fill();
@@ -623,6 +670,11 @@ function renderTopic() {
     chip.type = 'button';
     chip.setAttribute('aria-pressed','false');
     chip.innerHTML = '<span class="badge">'+number(index)+'</span><span>'+name+'</span>';
+    if(temperature) {
+      chip.dataset.current = temperature;
+      const type = temperature==='warm' ? 'sıcak' : 'soğuk';
+      chip.setAttribute('aria-label',number(index)+' '+name+' '+type+' su akıntısı');
+    }
     chip.addEventListener('click',()=>{
       if(ignoreClick) return;
       if(selected===index){ select(null); message(); }
