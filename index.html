@@ -233,7 +233,7 @@ canvas { display: block; width: 100%; height: 100%; }
 .climate-key[aria-pressed=true] { border-color: var(--accent); background: #e5ede7; }
 .climate-info { background: #f3f3eb; padding: 5px 8px; }
 .climate-info { border-left: 4px solid var(--climate-color, #9da9a0); }
-.climate-info p { font-size: 13px; }
+.climate-info p { min-block-size: 2lh; font-size: 13px; }
 .climate-note { font-size: 11px; }
 footer {
   display: flex;
@@ -255,6 +255,7 @@ footer {
   .bank { padding: 4px; }
   .bank-head { grid-template-columns: 1fr; gap: 2px; }
   #feedback { text-align: left; }
+  .climate-info p { min-block-size: 4lh; }
 }
 @media (max-width: 480px) {
   .topics { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 4px; }
@@ -275,6 +276,7 @@ footer {
     grid-template-rows: minmax(0, 1fr);
   }
   .climate-bank { align-self: center; }
+  .climate-info p { min-block-size: 4lh; }
   .map-frame { max-height: none; }
   #match-bank { align-self: center; }
   .deck { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -289,6 +291,8 @@ footer {
   .bank-head { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5px; }
   .deck { gap: 2px; }
   .chip { min-height: 21px; padding: 1px 3px; gap: 3px; font-size: 10px; line-height: 1.1; }
+  .climate-key { padding: 3px 4px; font-size: 11px; }
+  .climate-info p { font-size: 11px; line-height: 1.35; }
 }
 @media (max-height: 570px) and (max-width: 559px) {
   body, .workbench, .climate-section { gap: 3px; }
