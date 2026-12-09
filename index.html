@@ -294,12 +294,27 @@ footer {
 }
 @media (max-height: 430px) and (min-width: 560px) and (max-width: 680px) {
   body, .workbench, .climate-section { gap: 3px; }
-  .workbench { grid-template-columns: minmax(0, 1fr) minmax(0, 1.33fr); }
+  .workbench {
+    position: relative;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.33fr);
+  }
+  .topic { min-height: 26px; padding-block: 2px; }
   .exercise-head, .controls { flex-wrap: nowrap; }
+  .exercise-head p { font-size: 11px; line-height: 1.25; }
   .bank { padding: 3px; }
-  .bank-head { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 5px; }
-  .deck { gap: 2px; }
+  .bank-head { grid-template-columns: 1fr; margin-bottom: 2px; }
+  .deck { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
   .chip { min-height: 21px; padding: 1px 3px; gap: 3px; font-size: 10px; line-height: 1.1; }
+  .workbench:has(#feedback:not(:empty)) #match-map { margin-bottom: 52px; }
+  #feedback {
+    position: absolute;
+    inset-block-end: 0;
+    inset-inline-start: 0;
+    width: calc((100% - 3px) / 2.33);
+    font-size: 10px;
+    line-height: 1.25;
+    text-align: left;
+  }
   .climate-key { padding: 3px 4px; font-size: 11px; }
   .climate-info p { font-size: 11px; line-height: 1.35; }
 }
