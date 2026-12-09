@@ -303,7 +303,8 @@ footer {
   .exercise-head p { font-size: 11px; line-height: 1.25; }
   .bank { padding: 3px; }
   .bank-head { grid-template-columns: 1fr; margin-bottom: 2px; }
-  .deck { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2px; }
+  .deck { gap: 2px; }
+  .workbench:has(.hydro-map) .deck { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .chip { min-height: 21px; padding: 1px 3px; gap: 3px; font-size: 10px; line-height: 1.1; }
   .workbench:has(#feedback:not(:empty)) #match-map { margin-bottom: 52px; }
   #feedback {
