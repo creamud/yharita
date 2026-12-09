@@ -1,6 +1,6 @@
 # yharita
 
-YKS coğrafyada harita konularını tekrar etmek için etkileşimli dünya atlası. Kanalları, boğazları, dağları, çölleri ve okyanus akıntılarını haritadaki yerleriyle eşleştir. Okyanus akıntıları alıştırmasında mavi oklar yedi soğuk akıntıyı, kırmızı oklar altı sıcak akıntıyı ve akış yönlerini gösterir. İklimlerin dağılışını renk anahtarından incele.
+YKS coğrafyada harita konularını tekrar etmek için etkileşimli dünya atlası. Kanalları, boğazları, dağları, çölleri, okyanus akıntılarını, akarsuları, denizleri, körfezleri ve gölleri haritadaki yerleriyle eşleştir. Okyanus akıntıları alıştırmasında mavi oklar yedi soğuk akıntıyı, kırmızı oklar altı sıcak akıntıyı ve akış yönlerini gösterir. İklimlerin dağılışını renk anahtarından incele.
 
 ![yharita uygulamasında dünya haritası ve sürüklenebilir yer adları](ekran-goruntusu.png)
 
@@ -8,4 +8,6 @@ YKS coğrafyada harita konularını tekrar etmek için etkileşimli dünya atlas
 
 `index.html` dosyasını tarayıcıda aç. Bir yer adını haritadaki boşluğa sürükle veya önce adı, ardından haritadaki boşluğu seç. Uygulama kurulum gerektirmez ve çevrimdışı çalışır.
 
-Harita verisi [Natural Earth](https://www.naturalearthdata.com/).
+Akarsular alıştırmasında 11 nehrin güzergâhı çizilir. Denizler ve körfezler alıştırmasında 20 yer vardır. Göller alıştırmasında Büyük Göller, beş gölü haritada vurgulayan tek bir eşleşmedir. Bu üç alıştırmada eşleşen yerleri seçerek kısa bilgilerini tekrar okuyabilirsin.
+
+Harita, nehir çizgileri, göl kıyıları ve deniz konumları [Natural Earth](https://www.naturalearthdata.com/downloads/10m-physical-vectors/) verisine dayanır. Güzergâhlar dünya haritasının ölçeğine göre sadeleştirilmiştir.
