@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Dünya haritasında akarsuları, gölleri, denizleri, körfezleri, boğazları, kanalları, dağları, çölleri ve okyanus akıntılarını eşleştir. İklimleri haritada incele.">
+<meta name="description" content="Dünya haritasında akarsuları, gölleri, denizleri, körfezleri, boğazları, kanalları, dağları, çölleri ve okyanus akıntılarını eşleştir. Dünya iklimlerini ve Türkiye’nin yer şekillerini haritada incele.">
 <title>YHARİTA</title>
 <style>
 :root {
@@ -340,6 +340,72 @@ footer {
   .workbench:has(.hydro-map) #feedback { font-size: 11px; line-height: 1.2; }
   .chip { line-height: 1.1; }
 }
+.turkey-toggle {
+  order: 1;
+  flex: 0 0 auto;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 7px;
+  min-height: 34px;
+  padding: 4px 10px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 750;
+}
+.turkey-toggle:hover, .turkey-toggle[aria-pressed=true] { border-color: #9e3035; }
+.turkey-toggle[aria-pressed=true] { background: #f8e9e7; box-shadow: inset 0 -3px #9e3035; }
+.turkey-toggle svg { width: 25px; height: auto; border-radius: 2px; }
+.turkey-section { display: flex; overflow: auto; padding-bottom: 8px; }
+.turkey-section > * { flex-shrink: 0; }
+.turkey-section .exercise-head { align-items: center; }
+.turkey-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(210px, 265px); gap: 10px; align-items: start; }
+.turkey-map { display: block; width: 100%; height: auto; background: #e9efec; border: 1px solid var(--line); }
+.turkey-land { fill: #fbf4df; stroke: #94896f; stroke-width: 1.4; }
+.turkey-lakes { fill: #c3d9d9; stroke: #819fa1; stroke-width: 1px; }
+.turkey-sea { fill: #4e6767; text-anchor: middle; font-size: 15px; letter-spacing: .13em; font-weight: 700; }
+.turkey-filters { display: flex; flex-wrap: wrap; gap: 5px; }
+.turkey-filter {
+  min-height: 34px;
+  padding: 3px 9px;
+  border: 1px solid var(--line);
+  background: var(--paper);
+  font-size: 13px;
+  font-weight: 650;
+}
+.turkey-filter[aria-pressed=true] { border-color: var(--accent); background: #e5ede7; }
+.turkey-key { color: var(--shape-color); margin-right: 4px; }
+.turkey-feature { --shape-color: #984529; }
+.turkey-feature[data-kind=plato], .turkey-key[data-kind=plato] { --shape-color: #774888; }
+.turkey-feature[data-kind=ova], .turkey-key[data-kind=ova] { --shape-color: #30604e; }
+.turkey-key[data-kind=dag] { --shape-color: #984529; }
+.turkey-extent { fill: var(--shape-color); opacity: .17; cursor: pointer; }
+path.turkey-extent { fill: none; stroke: var(--shape-color); stroke-width: 22px; stroke-linecap: round; stroke-linejoin: round; }
+.turkey-extent.is-active { opacity: .42; }
+.turkey-marker { cursor: pointer; outline: none; -webkit-tap-highlight-color: transparent; }
+.turkey-symbol { fill: var(--shape-color); stroke: #fffefa; stroke-width: 1.7px; }
+.turkey-halo { fill: #fffefa; stroke: var(--shape-color); stroke-width: 2px; opacity: 0; }
+.turkey-marker.is-active .turkey-halo, .turkey-marker:focus-visible .turkey-halo { opacity: 1; }
+.turkey-info { display: grid; gap: 8px; padding: 11px; border: 1px solid var(--line); background: #f5f3eb; }
+.turkey-info label { font-size: 13px; font-weight: 750; }
+.turkey-info select { width: 100%; min-height: 34px; font: inherit; font-size: 14px; color: inherit; }
+.turkey-info h3 { margin: 0; font-size: 16px; }
+.turkey-info p { font-size: 13px; }
+.turkey-note { font-size: 11px; margin-top: 3px; }
+@media (max-width: 680px) {
+  .masthead { display: grid; grid-template-columns: minmax(0, 1fr) auto; }
+  .topics { grid-column: 1 / -1; order: 2; }
+  .turkey-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-height: 540px) and (min-width: 560px) {
+  .masthead { display: flex; }
+  .turkey-grid { grid-template-columns: minmax(0, 1fr) minmax(170px, 225px); }
+}
+@media (max-width: 680px) and (min-width: 560px) and (max-height: 540px) {
+  .turkey-toggle { padding-inline: 6px; min-height: 30px; }
+  .turkey-toggle span { display: none; }
+}
 </style>
 </head>
 <body>
@@ -355,6 +421,14 @@ footer {
 <button class="topic" type="button" data-topic="lakes" aria-pressed="false" aria-controls="alistirma"><span class="topic-name">Göller</span></button>
 <button class="topic" type="button" data-topic="climate" aria-pressed="false" aria-controls="alistirma"><span class="topic-name">İklimler</span></button>
 </nav>
+<button class="turkey-toggle" id="turkey-toggle" type="button" aria-label="Türkiye haritası" aria-pressed="false" aria-controls="turkey-section">
+<svg viewBox="0 0 60 40" aria-hidden="true">
+<rect width="60" height="40" fill="#e30a17"/>
+<path d="M28.1 10.1a10 10 0 1 0 0 19.8 8 8 0 1 1 0-19.8Z" fill="#fff"/>
+<path d="m31 20 9.05-2.94-5.59 7.69v-9.5l5.59 7.69Z" fill="#fff"/>
+</svg>
+<span>Türkiye</span>
+</button>
 </header>
 <main>
 <section class="workbench" id="alistirma" aria-labelledby="exercise-title">
@@ -381,6 +455,46 @@ footer {
 <p class="climate-note">Harita başlıca iklim bölgelerini yaklaşık olarak gösterir.</p>
 </div>
 </section>
+</section>
+<section class="workbench turkey-section" id="turkey-section" aria-labelledby="turkey-title" hidden>
+<header class="exercise-head">
+<div>
+<h2 id="turkey-title">Türkiye’nin yer şekilleri</h2>
+<p>Bilgi için haritadaki bir işaretin üzerine gel veya dokun.</p>
+</div>
+<div class="turkey-filters" aria-label="Yer şekli türü" role="group">
+<button class="turkey-filter" type="button" data-kind="all" aria-pressed="true">Tümü</button>
+<button class="turkey-filter" type="button" data-kind="dag" aria-pressed="false"><span class="turkey-key" data-kind="dag" aria-hidden="true">▲</span>Dağlar</button>
+<button class="turkey-filter" type="button" data-kind="plato" aria-pressed="false"><span class="turkey-key" data-kind="plato" aria-hidden="true">■</span>Platolar</button>
+<button class="turkey-filter" type="button" data-kind="ova" aria-pressed="false"><span class="turkey-key" data-kind="ova" aria-hidden="true">●</span>Ovalar</button>
+</div>
+</header>
+<div class="turkey-grid">
+<div>
+<svg class="turkey-map" viewBox="0 0 980 430" role="group" aria-label="Türkiye’de başlıca dağlar, platolar ve ovalar">
+<defs>
+<path id="turkey-outline" d="M37.7 156.4L26.5 158.3L23.0 156.4L26.5 152.7L33.1 150.4L35.2 150.2L38.1 153.9L37.7 156.4ZM799.2 72.1L802.5 73.4L808.6 74.9L812.4 76.8L814.6 77.3L819.6 73.5L827.0 73.6L833.5 74.0L836.9 74.7L841.1 76.0L846.1 76.9L848.1 75.0L851.0 69.6L852.1 68.9L852.9 68.4L856.6 68.0L860.2 68.4L861.8 69.3L863.5 73.7L867.6 75.2L875.0 82.2L879.5 85.0L880.6 86.1L879.1 87.5L879.7 89.3L882.3 91.6L885.9 92.4L889.8 92.1L891.9 92.9L893.4 94.2L893.8 96.0L893.7 97.2L894.5 99.8L897.6 103.4L901.2 105.6L903.2 108.0L906.3 116.3L907.6 120.8L907.1 125.2L904.9 129.7L900.1 135.3L901.3 137.6L902.4 140.7L902.0 142.9L905.4 150.1L907.0 154.5L905.7 155.6L904.8 157.0L911.0 160.4L918.4 163.3L921.5 163.8L929.9 162.5L935.4 162.2L940.8 165.0L948.7 171.6L957.2 180.2L958.8 182.8L959.6 183.9L961.2 186.0L959.5 186.0L956.7 184.1L950.0 178.8L946.5 181.1L943.5 185.0L940.3 200.0L937.6 201.5L933.0 201.5L927.3 201.0L923.4 201.7L922.3 202.7L922.9 204.3L924.0 206.7L924.8 209.8L925.1 212.4L927.1 214.7L929.9 216.9L930.0 219.1L929.6 222.3L929.0 224.7L928.3 226.0L929.6 229.7L932.6 234.0L934.5 235.7L933.8 244.0L934.9 247.6L935.8 252.7L935.5 261.1L935.8 263.1L936.9 263.8L939.6 264.2L942.3 264.9L943.2 266.3L943.2 267.3L939.9 271.2L939.5 273.9L938.3 277.8L937.3 280.0L934.3 284.3L932.4 288.7L931.6 292.3L932.1 294.0L937.7 294.5L940.7 297.1L948.7 302.3L950.1 304.4L947.9 307.6L948.0 308.9L949.0 310.6L949.5 313.5L949.3 316.8L949.3 321.1L950.8 321.9L956.2 325.9L960.1 330.0L960.2 331.2L958.4 334.5L958.8 338.2L958.7 339.0L957.0 337.6L954.0 337.1L950.9 337.0L948.9 338.0L945.5 341.0L940.9 344.1L937.2 347.0L935.0 349.0L933.2 348.7L931.9 347.0L931.1 344.5L931.4 335.3L930.6 332.5L928.9 330.4L926.8 329.3L924.4 328.6L921.8 328.6L918.3 331.3L913.2 334.1L905.3 333.8L900.0 333.3L897.5 332.8L887.2 328.5L885.1 328.4L881.3 326.7L876.7 325.3L869.1 327.9L865.8 327.3L861.2 325.0L859.5 325.6L854.3 332.5L845.5 339.8L840.8 341.1L838.5 333.7L836.4 330.8L835.3 330.5L833.1 329.6L831.4 330.1L826.1 335.1L817.7 338.2L810.6 340.0L799.5 342.3L790.8 343.4L787.2 343.5L779.2 342.5L772.2 341.0L765.2 341.1L759.8 341.7L747.3 347.2L726.0 358.3L709.8 363.6L700.8 365.9L693.7 367.1L681.5 367.2L671.6 366.3L664.8 366.4L661.0 365.1L655.5 360.6L648.9 356.1L646.0 355.1L642.2 354.2L636.6 353.7L622.6 360.2L618.3 362.0L613.5 363.3L603.9 367.3L599.6 369.5L594.2 369.3L587.4 368.7L581.4 368.9L577.5 365.9L575.3 362.4L567.3 360.3L561.5 359.7L560.0 361.3L558.4 365.9L556.0 377.8L555.5 380.8L560.6 392.6L560.4 394.4L556.8 395.0L552.6 395.2L549.9 396.3L547.6 398.3L546.2 408.5L541.4 410.4L539.1 412.5L536.7 418.8L535.4 419.0L527.6 414.2L523.9 413.8L527.1 408.8L523.7 399.0L519.9 389.8L523.5 383.9L530.8 376.8L538.4 368.5L538.4 363.4L538.0 359.5L535.8 356.8L531.6 353.2L524.5 357.0L519.5 361.2L516.2 362.1L512.6 364.5L510.9 368.9L506.5 372.3L499.5 373.6L488.8 370.0L477.4 364.4L471.0 359.9L465.7 358.9L460.7 360.8L445.9 371.8L432.3 387.9L429.0 390.7L416.2 397.6L407.8 399.9L403.8 399.4L387.1 402.4L378.7 402.9L372.1 406.5L359.4 402.6L351.7 397.5L347.1 392.4L339.6 381.3L334.3 376.0L322.3 371.3L301.5 359.8L296.0 358.6L281.8 356.9L266.8 355.9L263.7 360.1L262.6 376.6L260.0 381.2L258.9 389.8L257.1 392.2L254.2 393.9L249.7 391.2L246.6 390.0L239.3 393.5L224.9 398.4L220.0 399.1L203.3 392.9L197.2 388.9L193.2 384.5L191.9 377.0L189.4 372.7L189.0 369.8L188.1 366.4L184.7 365.1L181.1 367.6L177.2 367.5L172.4 365.9L160.9 359.7L152.1 359.2L146.8 366.8L142.7 369.3L138.2 370.0L137.9 367.8L141.3 362.9L127.6 363.8L120.3 367.5L114.7 367.0L110.4 365.3L111.1 363.2L115.4 362.4L119.1 360.7L134.0 359.3L137.5 357.9L141.3 352.6L148.2 347.9L149.1 345.9L143.8 345.9L120.9 347.2L105.3 346.5L103.4 348.8L101.1 349.1L100.4 342.9L102.9 340.0L106.2 340.2L114.4 337.7L113.7 332.5L107.8 329.0L106.6 326.9L102.4 326.4L98.9 324.0L98.2 317.7L95.4 310.9L91.5 307.6L92.0 305.8L99.2 303.4L100.7 293.9L99.6 288.0L96.0 287.5L85.4 282.9L82.3 283.4L78.8 278.3L72.7 274.6L69.6 275.9L67.7 277.6L64.9 276.8L60.2 273.6L55.5 271.9L53.4 269.8L56.0 264.1L59.6 264.3L60.3 259.8L57.4 252.4L57.7 248.6L60.8 247.6L64.4 248.3L67.9 252.7L69.1 257.0L68.4 261.2L70.6 265.2L72.2 266.2L73.3 262.0L74.8 261.2L76.9 263.0L81.4 264.0L93.0 261.3L95.3 259.1L86.8 259.4L83.6 257.3L80.3 252.7L78.2 248.5L77.8 246.4L76.6 243.4L77.9 241.8L83.7 239.4L88.9 232.6L86.7 230.6L84.3 229.7L81.6 230.4L79.1 228.1L78.8 224.9L80.8 222.2L81.0 218.6L74.4 209.8L72.6 207.9L74.0 205.0L79.1 200.1L83.8 194.1L83.3 192.2L79.7 191.4L62.9 193.9L56.4 196.2L44.7 197.2L43.9 193.9L44.2 191.0L46.8 185.6L46.5 172.5L48.1 165.3L54.6 163.2L62.5 152.7L75.4 140.3L88.8 140.5L94.2 137.1L102.1 136.9L103.6 139.4L104.5 141.8L111.5 145.2L123.9 144.6L126.9 143.3L129.8 141.4L124.1 135.3L125.9 133.6L131.1 133.4L136.7 134.8L136.9 136.2L135.5 138.1L133.7 141.5L135.4 142.1L151.4 140.1L168.1 141.7L173.4 140.9L186.5 140.9L188.9 138.8L184.9 136.2L181.0 135.3L178.4 134.0L175.8 132.1L184.1 126.2L188.9 125.1L211.1 121.5L227.6 119.7L227.8 118.3L225.4 118.3L204.1 115.3L198.9 113.0L191.8 107.5L190.2 105.9L188.4 103.2L189.5 97.5L190.8 92.9L193.5 90.2L202.0 89.8L231.2 94.5L252.1 91.7L274.9 98.5L296.7 97.1L301.2 94.1L306.6 84.2L337.4 67.8L348.2 59.2L359.8 54.5L379.6 49.3L396.2 42.4L400.9 41.6L440.7 44.9L468.0 45.3L480.5 38.8L487.8 41.0L487.1 43.3L485.8 45.3L486.2 49.3L490.4 55.2L494.8 59.3L507.5 65.0L525.3 60.2L528.1 60.7L531.7 62.1L538.0 77.7L542.8 83.2L549.1 86.9L554.2 87.7L558.0 83.8L560.9 82.2L567.3 81.5L577.8 86.9L581.4 92.5L599.3 96.7L615.7 98.9L622.8 103.6L645.9 108.3L654.5 107.6L669.0 102.6L697.1 97.2L715.8 104.8L720.8 105.7L725.2 105.1L731.5 107.2L738.2 106.1L758.9 97.1L765.4 92.1L772.2 90.8L778.3 87.8L794.5 77.9L799.2 72.1ZM137.9 44.6L136.6 51.6L139.7 59.2L146.9 69.9L154.2 75.3L183.6 88.5L189.0 89.7L187.8 95.1L186.0 100.0L184.1 103.2L175.4 105.3L151.7 99.3L145.6 98.8L141.4 100.0L133.5 104.3L124.8 102.9L112.7 105.3L109.3 113.5L100.8 122.8L87.0 130.3L77.0 134.3L62.1 148.8L55.4 157.2L52.5 158.8L49.1 160.1L50.3 156.1L51.9 152.4L51.6 149.6L51.6 145.5L56.6 140.9L61.1 137.6L74.5 131.5L78.0 126.5L67.5 126.6L56.9 127.7L50.2 127.0L44.4 127.4L42.5 123.0L41.1 120.4L42.6 119.5L44.5 119.0L48.0 114.3L51.0 110.8L55.4 106.5L56.6 103.9L56.6 101.5L55.5 99.8L55.3 97.8L55.2 95.0L55.4 89.1L65.5 82.8L68.7 82.1L69.8 79.2L69.1 72.5L67.7 67.0L65.9 66.7L63.5 65.1L61.9 63.2L59.3 61.2L54.9 60.0L54.8 58.3L55.2 56.6L56.9 54.8L64.3 53.3L65.1 52.1L66.1 49.0L67.6 45.9L69.4 44.8L72.5 44.9L78.4 44.2L82.6 43.2L86.7 41.1L88.8 39.1L97.7 38.0L100.2 37.0L102.7 37.8L106.0 41.2L111.5 45.9L114.4 47.5L116.6 46.8L120.6 45.1L124.4 45.0L127.5 45.4L129.0 43.8L131.3 43.5L137.9 44.6Z"/>
+<clipPath id="turkey-clip"><use href="#turkey-outline"/></clipPath>
+</defs>
+<use class="turkey-land" href="#turkey-outline"/>
+<path class="turkey-lakes" d="M404.6 234.6L407.9 237.2L411.5 238.0L415.2 243.2L412.4 251.5L408.3 254.8L402.9 252.6L398.2 249.5L393.8 246.0L389.9 239.6L392.9 233.2L396.5 227.7L397.4 222.2L397.2 218.0L399.4 218.4L403.0 222.3L404.5 226.2L403.8 229.5L404.6 234.6L404.6 234.6L404.6 234.6ZM871.6 265.6L868.4 262.9L867.9 260.7L866.4 257.6L865.2 257.2L861.5 258.7L856.7 258.9L851.9 257.3L849.6 256.8L840.5 256.2L841.1 253.2L844.5 249.5L845.7 247.5L845.6 244.5L849.0 241.2L858.6 239.0L864.6 238.3L869.0 238.3L876.1 237.3L880.2 235.1L880.0 233.7L878.4 232.9L876.5 232.9L875.9 230.8L879.7 228.9L886.2 227.9L893.6 226.4L899.6 227.1L902.1 228.9L898.2 232.0L891.0 235.7L886.5 237.1L882.5 243.0L881.3 249.9L886.3 253.3L887.8 256.9L883.7 261.9L879.4 266.2L876.5 266.8L871.6 265.6L871.6 265.6L871.6 265.6Z" aria-hidden="true"/>
+<text class="turkey-sea" x="481" y="26">KARADENİZ</text>
+<text class="turkey-sea" x="38" y="285" transform="rotate(-90 38 285)">EGE DENİZİ</text>
+<text class="turkey-sea" x="284" y="409">AKDENİZ</text>
+<g id="turkey-extents" clip-path="url(#turkey-clip)" aria-hidden="true"></g>
+<g id="turkey-markers"></g>
+</svg>
+<p class="turkey-note">Başlıca yer şekilleri ve yaklaşık konumları. <a href="https://orgm.meb.gov.tr/meb_iys_dosyalar/2023_12/21151051_cografya1.pdf#page=60">Coğrafya kaynağı (MEB)</a></p>
+</div>
+<div class="turkey-info">
+<label for="turkey-places">Yer adı</label>
+<select id="turkey-places"></select>
+<div aria-live="polite">
+<h3 id="turkey-name">Yer şekli bilgisi</h3>
+<p id="turkey-facts">Haritadan veya listeden bir yer seç.</p>
+</div>
+</div>
+</div>
 </section>
 </main>
 <footer>
@@ -993,6 +1107,7 @@ function renderTopic() {
 
 for(const button of topicButtons){
   button.addEventListener('click',()=>{
+    if (!turkeySection.hidden) setTurkeyOpen(false);
     if(currentTopic!==button.dataset.topic) {
       currentTopic = button.dataset.topic;
       renderTopic();
@@ -1189,6 +1304,178 @@ function showClimateTopic(open) {
   }
   document.querySelector('#climate-section').hidden=true;
   document.querySelector('#atlas-instruction').textContent='İsmi haritadaki doğru boşluğa sürükle ya da önce isme, sonra boşluğa dokun.';
+}
+
+const turkeyPlaces = [
+  ['dag', 'Yıldız (Istranca) Dağları', 27.53, 41.78, 'Trakya’nın kuzeydoğusunda, Karadeniz’e paralel uzanan dağlardır.', [[27.10,41.95],[27.55,41.77],[28.08,41.47]]],
+  ['dag', 'Uludağ', 29.22, 40.07, 'Bursa’nın güneyinde yükselir. Zirve çevresinde buzul şekilleri görülür.'],
+  ['dag', 'Batı Karadeniz dağları', 32.19, 41.07, 'Küre, Bolu, Köroğlu ve Ilgaz gibi sıralar Karadeniz kıyısına genel olarak paralel uzanır.', [[30.95,40.82],[32.19,41.07],[33.65,41.45],[34.72,41.52]]],
+  ['dag', 'Canik Dağları', 36.75, 40.85, 'Orta Karadeniz’de bulunur. Yükseltileri Doğu Karadeniz dağlarına göre daha düşüktür.', [[35.92,40.92],[36.75,40.85],[37.91,40.68]]],
+  ['dag', 'Doğu Karadeniz dağları', 40.53, 40.6, 'Karadeniz kıyısına paralel uzanan yüksek dağlardır. Kaçkar Dağları bu kuşakta yer alır.', [[38.25,40.57],[39.4,40.59],[40.53,40.60],[41.50,40.86]]],
+  ['dag', 'Ege’nin kırık dağları', 28.04, 38.22, 'Bozdağlar ve Aydın Dağları gibi sıralar doğu-batı yönünde uzanır. Yükselen bloklara horst denir.', [[27.46,38.21],[28.04,38.22],[28.73,38.42]]],
+  ['dag', 'Batı Toroslar', 30.61, 37.58, 'Antalya Körfezi’nin çevresindeki dağ sıralarıdır. Kalkerli arazilerinde karstik aşınım yaygındır.', [[29.42,36.63],[30.08,37.26],[30.61,37.58],[31.9,37.68]]],
+  ['dag', 'Orta Toroslar', 34.91, 37.72, 'Bolkar ve Aladağlar bu kuşaktadır. Dağ sıraları Akdeniz kıyısına genel olarak paralel uzanır.', [[33.72,37.35],[34.51,37.51],[34.91,37.72],[36.22,38.01]]],
+  ['dag', 'Nur (Amanos) Dağları', 36.29, 36.72, 'İskenderun Körfezi ile Amik Ovası arasında, kuzeydoğu-güneybatı doğrultusunda uzanır.', [[36.16,36.41],[36.29,36.72],[36.59,37.16]]],
+  ['dag', 'Güneydoğu Toroslar', 40.97, 38.22, 'Doğu Anadolu’nun güneyinde uzanır. Kuşak, Hakkâri yönünde yüksek ve engebeli bir görünüm alır.', [[38.52,38.05],[39.75,38.27],[40.97,38.22],[42.35,38.43],[43.82,37.65]]],
+  ['dag', 'Erciyes Dağı', 35.45, 38.53, 'Kayseri’nin güneyinde yer alan volkanik dağdır. Kapadokya’daki tüflere kaynak sağlayan volkanlardan biridir.'],
+  ['dag', 'Hasan Dağı', 34.17, 38.13, 'Aksaray ile Niğde arasında yükselen volkanik dağdır.'],
+  ['dag', 'Ağrı Dağı', 44.30, 39.70, '5.137 metreyle Türkiye’nin en yüksek dağıdır. Büyük Ağrı volkanik kökenlidir.'],
+  ['dag', 'Süphan Dağı', 42.84, 38.93, 'Van Gölü’nün kuzeyinde yer alan volkanik dağdır.'],
+  ['dag', 'Nemrut Dağı (Bitlis)', 42.23, 38.64, 'Van Gölü’nün batısındaki volkanik dağın zirvesinde bir kaldera ve göller bulunur.'],
+  ['dag', 'Tendürek Dağı', 43.87, 39.36, 'Ağrı ile Van arasında yer alan volkanik dağdır.'],
+  ['dag', 'Karacadağ', 39.82, 37.70, 'Şanlıurfa ile Diyarbakır arasındaki volkanik dağdır. Bazalt lavları geniş bir alana yayılmıştır.'],
+  ['plato', 'Çatalca–Kocaeli platoları', 29.31, 41.14, 'İstanbul Boğazı’nın iki yanında uzanan, yükseltileri görece düşük aşınım platolarıdır.', [31,10]],
+  ['plato', 'Yazılıkaya Platosu', 30.70, 39.28, 'Eskişehir’in güneyinde, Frig Vadisi çevresinde uzanan bir aşınım platosudur.', [17,10]],
+  ['plato', 'Haymana Platosu', 32.45, 39.39, 'Ankara’nın güneyindeki aşınım platosudur. Bozkır ve tahıl tarımı yaygındır.', [16,10]],
+  ['plato', 'Cihanbeyli Platosu', 32.73, 38.65, 'Tuz Gölü’nün batısında yer alır. Bozkır, tahıl tarımı ve küçükbaş hayvancılık yaygındır.', [17,14]],
+  ['plato', 'Obruk Platosu', 33.49, 37.99, 'Konya’nın doğusunda karstik obrukların görüldüğü platodur.', [16,10]],
+  ['plato', 'Bozok Platosu', 34.94, 39.66, 'Yozgat çevresindeki aşınım platosudur. Kızılırmak havzasında yer alır.', [23,12]],
+  ['plato', 'Uzunyayla Platosu', 36.6, 39.0, 'Kayseri’nin Pınarbaşı ilçesi ile Sivas’ın güneyi arasında uzanan yüksek platodur.', [22,13]],
+  ['plato', 'Teke Platosu', 29.58, 36.84, 'Antalya Körfezi’nin batısındadır. Kalkerli arazide karstik şekiller yaygındır.', [16,12]],
+  ['plato', 'Taşeli Platosu', 32.95, 36.66, 'Mersin ile Karaman arasında yer alan karstik platodur. Göksu ve kolları platoyu derin vadilerle yarar.', [24,12]],
+  ['plato', 'Erzurum–Kars Platosu', 42.32, 40.17, 'Volkanik lavların şekillendirdiği yüksek platodur. Geniş çayırlar büyükbaş hayvancılığı destekler.', [49,13]],
+  ['plato', 'Ardahan Platosu', 42.73, 41.10, 'Kuzeydoğu Anadolu’daki yüksek lav platolarından biridir. Yazın çayırlar geniş yer kaplar.', [19,10]],
+  ['plato', 'Gaziantep Platosu', 37.55, 37.12, 'Fırat’ın batısındaki platodur. Çevresinde Antep fıstığı yetiştirilir.', [18,12]],
+  ['plato', 'Şanlıurfa Platosu', 38.76, 37.47, 'Fırat’ın doğusundaki plato sahasıdır. Güneyinde Harran Ovası bulunur.', [22,14]],
+  ['ova', 'Ergene Ovası', 27.20, 41.27, 'Trakya’da Ergene Nehri havzasında uzanır. Ayçiçeği ve buğday yetiştirilir.', [27,12]],
+  ['ova', 'Bursa Ovası', 29.12, 40.25, 'Uludağ’ın kuzeyinde yer alan çöküntü ovasıdır.', [14,7]],
+  ['ova', 'Gediz Ovası', 27.57, 38.62, 'Ege Bölgesi’nin doğu-batı yönlü çöküntü ovalarından biridir. Gediz Nehri, kıyıda delta da oluşturur.', [29,7]],
+  ['ova', 'Büyük Menderes Ovası', 27.65, 37.81, 'Aydın çevresinde doğu-batı yönünde uzanan çöküntü ovasıdır. Nehir denize ulaştığı yerde delta oluşturur.', [36,7]],
+  ['ova', 'Konya Ovası', 32.63, 37.87, 'İç Anadolu’da geniş bir kapalı havza düzlüğüdür. Eski göl tabanları ve alüvyonlar görülür.', [28,14]],
+  ['ova', 'Bafra Ovası', 35.9, 41.56, 'Kızılırmak’ın Karadeniz’e döküldüğü yerde oluşan delta ovasıdır.', [13,9]],
+  ['ova', 'Çarşamba Ovası', 36.72, 41.25, 'Yeşilırmak’ın Karadeniz kıyısında oluşturduğu delta ovasıdır.', [13,8]],
+  ['ova', 'Çukurova', 35.5, 36.87, 'Seyhan ve Ceyhan’ın taşıdığı alüvyonlarla büyüyen delta ovasıdır. Pamuk, mısır ve turunçgil yetiştirilir.', [29,13]],
+  ['ova', 'Amik Ovası', 36.43, 36.34, 'Hatay’daki tektonik ovadır. Kurutulan Amik Gölü’nün tabanı da bu düzlüğün içindedir.', [15,9]],
+  ['ova', 'Elmalı Ovası', 29.95, 36.72, 'Teke yöresinde kalkerin çözünmesiyle gelişen geniş karstik ovadır. Bu tür ovalara polye denir.', [12,7]],
+  ['ova', 'Malatya Ovası', 38.26, 38.43, 'Yukarı Fırat havzasındaki tektonik ovadır. Kayısı tarımıyla tanınır.', [16,9]],
+  ['ova', 'Muş Ovası', 41.65, 38.86, 'Murat Nehri’nin geçtiği tektonik ovadır. Doğu Anadolu’nun en geniş ovalarındandır.', [23,9]],
+  ['ova', 'Iğdır Ovası', 44.07, 39.99, 'Aras Nehri boyunca uzanan tektonik ovadır. Çevresindeki yüksek alanlara göre daha ılımandır.', [21,8]],
+  ['ova', 'Harran Ovası', 38.94, 36.98, 'Şanlıurfa’nın güneyindeki düzlüktür. GAP sulamalarıyla pamuk üretimi yaygınlaşmıştır.', [14,11]]
+];
+
+const turkeyToggle = document.querySelector('#turkey-toggle');
+const turkeySection = document.querySelector('#turkey-section');
+const worldSection = document.querySelector('#alistirma');
+
+function setTurkeyOpen(open) {
+  if (open) releaseDrag();
+  turkeyToggle.setAttribute('aria-pressed', String(open));
+  turkeySection.hidden = !open;
+  worldSection.hidden = open;
+  for (const button of topicButtons) {
+    button.setAttribute('aria-pressed', String(!open && button.dataset.topic === currentTopic));
+  }
+}
+
+turkeyToggle.addEventListener('click', () => setTurkeyOpen(turkeySection.hidden));
+
+{
+  const filters = [...turkeySection.querySelectorAll('.turkey-filter')];
+  const extents = document.querySelector('#turkey-extents');
+  const markers = document.querySelector('#turkey-markers');
+  const placeMenu = document.querySelector('#turkey-places');
+  const placeName = document.querySelector('#turkey-name');
+  const placeFacts = document.querySelector('#turkey-facts');
+  const kinds = { dag: 'Dağlar', plato: 'Platolar', ova: 'Ovalar' };
+  const symbols = {
+    dag: 'M0 -9 9 7H-9Z',
+    plato: 'M-6.5 -6.5H6.5V6.5H-6.5Z',
+    ova: 'M-7 0a7 7 0 1 0 14 0a7 7 0 1 0 -14 0'
+  };
+  let activePlace = '';
+
+  function turkeyProject(lon, lat) {
+    return [(lon - 25.2) * 49, (42.7 - lat) * 61];
+  }
+
+  function svgElement(tag, attributes) {
+    const element = document.createElementNS('http://www.w3.org/2000/svg', tag);
+    for (const [name, value] of Object.entries(attributes)) element.setAttribute(name, value);
+    return element;
+  }
+
+  const entries = turkeyPlaces.map(([kind, name, lon, lat, facts, area], index) => {
+    const [x, y] = turkeyProject(lon, lat);
+    const marker = svgElement('g', {
+      class: 'turkey-feature turkey-marker', 'data-kind': kind,
+      transform: `translate(${x} ${y})`,
+      tabindex: 0, role: 'button', 'aria-label': name, 'aria-pressed': 'false'
+    });
+    marker.append(
+      svgElement('circle', { r: 10, fill: 'transparent' }),
+      svgElement('circle', { r: 10, class: 'turkey-halo' }),
+      svgElement('path', { d: symbols[kind], class: 'turkey-symbol' })
+    );
+    markers.append(marker);
+
+    let extent;
+    if (area) {
+      const attributes = { class: 'turkey-feature turkey-extent', 'data-kind': kind };
+      extent = kind === 'dag'
+        ? svgElement('path', { ...attributes, d: 'M' + area.map(point => turkeyProject(...point).join(' ')).join('L') })
+        : svgElement('ellipse', { ...attributes, cx: x, cy: y, rx: area[0], ry: area[1] });
+      extents.append(extent);
+    }
+
+    const id = String(index);
+    marker.addEventListener('pointerenter', () => showPlace(id));
+    marker.addEventListener('focus', () => showPlace(id));
+    marker.addEventListener('click', () => showPlace(id));
+    marker.addEventListener('keydown', event => {
+      if (event.key === 'Enter' || event.key === ' ') {
+        event.preventDefault();
+        showPlace(id);
+      }
+    });
+    extent?.addEventListener('pointerenter', () => showPlace(id));
+    extent?.addEventListener('click', () => showPlace(id));
+    return { id, kind, name, facts, marker, extent };
+  });
+
+  function showPlace(id) {
+    if (id === activePlace) return;
+    const previous = entries[activePlace];
+    previous?.marker.classList.remove('is-active');
+    previous?.marker.setAttribute('aria-pressed', 'false');
+    previous?.extent?.classList.remove('is-active');
+
+    activePlace = id;
+    placeMenu.value = id;
+    const entry = entries[id];
+    entry?.marker.classList.add('is-active');
+    entry?.marker.setAttribute('aria-pressed', 'true');
+    entry?.extent?.classList.add('is-active');
+    placeName.textContent = entry?.name ?? 'Yer şekli bilgisi';
+    placeFacts.textContent = entry?.facts ?? 'Haritadan veya listeden bir yer seç.';
+  }
+
+  function filterPlaces(kind) {
+    for (const filter of filters) {
+      filter.setAttribute('aria-pressed', String(filter.dataset.kind === kind));
+    }
+    const visible = entries.filter(entry => kind === 'all' || entry.kind === kind);
+    for (const entry of entries) {
+      const display = kind === 'all' || entry.kind === kind ? '' : 'none';
+      entry.marker.style.display = display;
+      if (entry.extent) entry.extent.style.display = display;
+    }
+
+    placeMenu.replaceChildren(new Option('Yer seç', ''));
+    for (const [key, label] of Object.entries(kinds)) {
+      const group = document.createElement('optgroup');
+      group.label = label;
+      for (const entry of visible.filter(place => place.kind === key)) {
+        group.append(new Option(entry.name, entry.id));
+      }
+      if (group.children.length) placeMenu.append(group);
+    }
+    if (!visible.some(entry => entry.id === activePlace)) showPlace('');
+    placeMenu.value = activePlace;
+  }
+
+  for (const filter of filters) filter.addEventListener('click', () => filterPlaces(filter.dataset.kind));
+  placeMenu.addEventListener('change', () => showPlace(placeMenu.value));
+  filterPlaces('all');
 }
 
 renderTopic();
